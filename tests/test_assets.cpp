@@ -1,5 +1,4 @@
 // Tests: mesh primitives, OBJ import, materials, asset database
-#include <sys/stat.h>
 
 #include <filesystem>
 
@@ -87,9 +86,9 @@ TEST(material_roundtrip) {
 TEST(asset_database_scan_import_create) {
     std::string root = "/tmp/aether_test_project";
     std::filesystem::remove_all(root);
-    mkdir(root.c_str(), 0755);
-    mkdir((root + "/Models").c_str(), 0755);
-    mkdir((root + "/Materials").c_str(), 0755);
+    std::filesystem::create_directories(root);
+    std::filesystem::create_directories((root + "/Models"));
+    std::filesystem::create_directories((root + "/Materials"));
     { std::ofstream f(root + "/Models/rock.obj"); f << "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"; }
 
     AssetDatabase db(root);

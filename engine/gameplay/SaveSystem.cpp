@@ -1,8 +1,9 @@
 // AETHER ENGINE - save system implementation
 #include "SaveSystem.h"
 
-#include <dirent.h>
-#include <sys/stat.h>
+#include <filesystem>
+
+#include <chrono>
 #include <ctime>
 
 #include "../../third_party/nlohmann/json.hpp"
@@ -11,10 +12,11 @@ namespace aether {
 
 using json = nlohmann::json;
 
+namespace fs = std::filesystem;
+
 static void mkdirs(const std::string& path) {
-    std::string cur;
-    for (size_t i = 0; i <= path.size(); i++)
-        if (i == path.size() || path[i] == '/') mkdir(path.substr(0, i).c_str(), 0755);
+    std::error_code ec;
+    fs::create_directories(fs::path(path), ec);
 }
 
 bool SaveSystem::saveGame(const std::string& slotName, const Scene& scene,
@@ -97,25 +99,28 @@ bool SaveSystem::loadGame(const std::string& slotName, Scene& scene, std::string
 
 std::vector<SaveInfo> SaveSystem::listSaves() const {
     std::vector<SaveInfo> out;
-    DIR* d = opendir(savesDir_.c_str());
-    if (!d) return out;
-    struct dirent* ent;
-    while ((ent = readdir(d)) != nullptr) {
-        std::string name = ent->d_name;
+    std::error_code ec;
+    fs::directory_iterator it(fs::path(savesDir_), ec);
+    if (ec) return out;
+    for (const fs::directory_entry& entry : it) {
+        std::string name = entry.path().filename().string();
         if (name.size() < 7 || name.substr(name.size() - 6) != ".asave") continue;
         SaveInfo info;
         info.name = name.substr(0, name.size() - 6);
         info.filePath = savesDir_ + "/" + name;
-        struct stat st;
-        if (stat(info.filePath.c_str(), &st) == 0) {
-            info.sizeBytes = size_t(st.st_size);
+        std::error_code sec;
+        info.sizeBytes = size_t(entry.file_size(sec));
+        if (!sec) {
+            auto ftime = entry.last_write_time(sec);
+            auto sysTime = std::chrono::time_point_cast<std::chrono::system_clock::duration>(
+                ftime - fs::file_time_type::clock::now() + std::chrono::system_clock::now());
+            std::time_t tt = std::chrono::system_clock::to_time_t(sysTime);
             char ts[64];
-            std::strftime(ts, sizeof(ts), "%Y-%m-%d %H:%M", std::localtime(&st.st_mtime));
+            std::strftime(ts, sizeof(ts), "%Y-%m-%d %H:%M", std::localtime(&tt));
             info.timestamp = ts;
         }
         out.push_back(info);
     }
-    closedir(d);
     return out;
 }
 

@@ -1,9 +1,7 @@
-// AETHER ENGINE - asset database implementation (POSIX filesystem)
+// AETHER ENGINE - asset database implementation
 #include "AssetDatabase.h"
 
-#include <dirent.h>
-#include <sys/stat.h>
-#include <unistd.h>
+#include <filesystem>
 
 #include <algorithm>
 #include <cstdio>
@@ -12,14 +10,11 @@
 
 namespace aether {
 
+namespace fs = std::filesystem;
+
 static void mkdirs(const std::string& path) {
-    std::string cur;
-    for (size_t i = 0; i <= path.size(); i++) {
-        if (i == path.size() || path[i] == '/') {
-            cur = path.substr(0, i);
-            if (!cur.empty()) mkdir(cur.c_str(), 0755);
-        }
-    }
+    std::error_code ec;
+    fs::create_directories(fs::path(path), ec);
 }
 
 std::string AssetDatabase::absolute(const std::string& relPath) const {
@@ -29,8 +24,8 @@ std::string AssetDatabase::absolute(const std::string& relPath) const {
 }
 
 bool AssetDatabase::exists(const std::string& relPath) const {
-    struct stat st;
-    return stat(absolute(relPath).c_str(), &st) == 0;
+    std::error_code ec;
+    return fs::exists(fs::path(absolute(relPath)), ec);
 }
 
 std::string AssetDatabase::typeForExtension(const std::string& ext) {
@@ -47,24 +42,22 @@ std::string AssetDatabase::typeForExtension(const std::string& ext) {
 
 static void scanDirRecursive(const std::string& dir, const std::string& relPrefix,
                              std::vector<AssetEntry>& out) {
-    DIR* d = opendir(dir.c_str());
-    if (!d) return;
-    struct dirent* ent;
-    while ((ent = readdir(d)) != nullptr) {
-        std::string name = ent->d_name;
-        if (name == "." || name == ".." || name.empty()) continue;
+    std::error_code ec;
+    fs::directory_iterator it(fs::path(dir), ec);
+    if (ec) return;
+    for (const fs::directory_entry& entry : it) {
+        std::string name = entry.path().filename().string();
         if (name == ".thumbs" || name == ".aether") continue;
         std::string abs = dir + "/" + name;
         std::string rel = relPrefix.empty() ? name : relPrefix + "/" + name;
-        struct stat st;
-        if (stat(abs.c_str(), &st) != 0) continue;
-        if (S_ISDIR(st.st_mode)) {
+        std::error_code sec;
+        if (entry.is_directory(sec)) {
             scanDirRecursive(abs, rel, out);
         } else {
             AssetEntry e;
             e.relPath = rel;
             e.absPath = abs;
-            e.size = size_t(st.st_size);
+            e.size = size_t(entry.file_size(sec));
             size_t dot = name.find_last_of('.');
             std::string ext = dot == std::string::npos ? "" : name.substr(dot);
             std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
@@ -72,7 +65,6 @@ static void scanDirRecursive(const std::string& dir, const std::string& relPrefi
             out.push_back(e);
         }
     }
-    closedir(d);
 }
 
 void AssetDatabase::rescan() {
@@ -197,8 +189,7 @@ bool AssetDatabase::remove(const std::string& relPath, std::string& errorOut) {
 bool AssetDatabase::createFolder(const std::string& relPath, std::string& errorOut) {
     std::string abs = root_ + "/" + relPath;
     mkdirs(abs);
-    struct stat st;
-    if (stat(abs.c_str(), &st) != 0 || !S_ISDIR(st.st_mode)) {
+    if (!fs::is_directory(fs::path(abs))) {
         errorOut = "cannot create folder: " + relPath;
         return false;
     }

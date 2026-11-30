@@ -1,6 +1,6 @@
 // Tests: full game runtime pipeline (scene + scripts + blueprints + physics + render)
-#include <sys/stat.h>
 
+#include <filesystem>
 #include <fstream>
 
 #include "test_main.hpp"
@@ -14,9 +14,9 @@ static void writeFile(const std::string& path, const std::string& content) {
 }
 
 static std::string makeFullProject(const std::string& root) {
-    mkdir(root.c_str(), 0755);
+    std::filesystem::create_directories(root);
     for (auto d : {"Scenes", "Scripts", "Blueprints", "Models", "Materials"})
-        mkdir((root + "/" + d).c_str(), 0755);
+        std::filesystem::create_directories((root + "/" + d));
 
     writeFile(root + "/Scenes/main.ascene", R"({
  "format": "aether-scene", "version": 1, "name": "TestGame",

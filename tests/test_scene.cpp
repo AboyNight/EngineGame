@@ -1,7 +1,7 @@
 // Tests: scene CRUD, components, serialization
-#include <sys/stat.h>
 
 #include <cmath>
+#include <filesystem>
 
 #include "test_main.hpp"
 #include "engine/scene/Scene.h"
@@ -64,7 +64,7 @@ TEST(scene_patch_entity) {
 
 TEST(scene_save_load_file) {
     std::string dir = "/tmp/aether_test_scene";
-    mkdir(dir.c_str(), 0755);
+    std::filesystem::create_directories(dir);
     Scene s;
     Entity* e = s.createEntity("Light1", "Lights");
     e->add(ComponentKind::Light);

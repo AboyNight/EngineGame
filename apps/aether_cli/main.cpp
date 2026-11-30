@@ -4,8 +4,11 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#ifndef _WIN32
 #include <sys/stat.h>
-#ifdef _WIN32
+#else
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #endif
 

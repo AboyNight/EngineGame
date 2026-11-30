@@ -1,6 +1,6 @@
 // Tests: embedded Python scripting
-#include <sys/stat.h>
 
+#include <filesystem>
 #include <fstream>
 
 #include "test_main.hpp"
@@ -14,8 +14,8 @@ static void writeFile(const std::string& path, const std::string& content) {
 }
 
 static std::string makeScriptProject(const std::string& root, const std::string& code) {
-    mkdir(root.c_str(), 0755);
-    mkdir((root + "/Scripts").c_str(), 0755);
+    std::filesystem::create_directories(root);
+    std::filesystem::create_directories((root + "/Scripts"));
     writeFile(root + "/Scripts/test.py", code);
     return root;
 }
