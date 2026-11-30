@@ -330,12 +330,15 @@ class EditorApp:
                     self.screen = pygame.display.set_mode((self.w, self.h), pygame.RESIZABLE)
                 elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
                     st.clicked = True
+                    st.raw_events.append(ev)
                 elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
                     st.released = True
-                elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 4:
-                    self.inspector.handle_scroll(1)
-                elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 5:
-                    self.inspector.handle_scroll(-1)
+                    st.raw_events.append(ev)
+                elif ev.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
+                                 pygame.MOUSEMOTION, pygame.MOUSEWHEEL):
+                    st.raw_events.append(ev)
+                    if ev.type == pygame.MOUSEWHEEL and self.rects()[2].collidepoint(st.mouse):
+                        self.inspector.handle_scroll(1 if ev.y > 0 else -1)
                 elif ev.type == pygame.TEXTINPUT:
                     st.text_input = ev.text
                 elif ev.type == pygame.KEYDOWN:
@@ -352,6 +355,10 @@ class EditorApp:
                         self.viewport.focus_selection()
                     elif ev.key == pygame.K_F2:
                         self.outliner.handle_key(st, ev)
+                    elif (not self.s.playing and ev.key in (pygame.K_g, pygame.K_r, pygame.K_s)
+                          and not self.inspector.focus and not self.outliner.focus):
+                        self.viewport.tool = {pygame.K_g: "move", pygame.K_r: "rotate",
+                                              pygame.K_s: "scale"}[ev.key]
             if quit_app:
                 self._quit()
                 return
@@ -373,6 +380,13 @@ class EditorApp:
                 except Exception:
                     pass
             self.draw(st)
+            for mev in st.raw_events:
+                if mev.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP,
+                                    pygame.MOUSEMOTION, pygame.MOUSEWHEEL):
+                    continue
+                if mev.type == pygame.MOUSEBUTTONDOWN and mev.button == 1 and st.consume_click:
+                    continue
+                self.viewport.handle_mouse(st, mev)
             pygame.display.flip()
             # autosave every 3 minutes during editing
             if not self.s.playing and time.time() - self.autosave_t > 180:

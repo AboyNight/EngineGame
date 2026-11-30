@@ -51,9 +51,12 @@ class ViewportPanel:
         self.grid = True
         self.gizmos = True
         self.speed = 12.0
+        self.tool = "move"
         self.drag_axis = None
         self.drag_start = None
         self.drag_entity = None
+        self.drag_origin_rot = [0.0, 0.0, 0.0]
+        self.drag_origin_scale = [1.0, 1.0, 1.0]
         self.frame_surf = None
         self.open_rid = None
         self.fly_keys = set()
@@ -97,6 +100,12 @@ class ViewportPanel:
         gz = pygame.Rect(rect.x + 192, rect.y + 8, 60, 22)
         if ui.toggle(st, surf, "vp.giz", gz, "Gizmos", self.gizmos):
             self.gizmos = not self.gizmos
+        tx = rect.x + 260
+        for tid, lab in (("move", "G Deplacer"), ("rotate", "R Rotation"), ("scale", "S Echelle")):
+            tr = pygame.Rect(tx, rect.y + 8, 88, 22)
+            if ui.toggle(st, surf, "vp.tool." + tid, tr, lab, self.tool == tid):
+                self.tool = tid
+            tx += 92
         if self.s.playing:
             pr = pygame.Rect(rect.centerx - 60, rect.y + 8, 120, 22)
             pygame.draw.rect(surf, (20, 40, 24), pr, border_radius=3)
@@ -107,8 +116,8 @@ class ViewportPanel:
         v = ui.slider(st, surf, "vp.speed", sr, self.speed, 2.0, 60.0)
         self.speed = v
         surf.blit(style.text(f"Vitesse {v:.0f}", "small", style.TEXT_DIM), (sr.right + 6, sr.y))
-        surf.blit(style.text("Clic droit: regarder  -  ZQSD/WASD: voler  -  C/E: descendre/monter  -  F: focus",
-                             "small", style.TEXT_DIM), (rect.centerx - 220, rect.bottom - 18))
+        surf.blit(style.text("Clic droit: regarder  -  ZQSD/WASD: voler  -  C/E: descendre/monter  -  F: focus  -  G/R/S: deplacer/rotation/echelle",
+                             "small", style.TEXT_DIM), (rect.centerx - 280, rect.bottom - 18))
         # stats
         stats = self.s.stats or {}
         surf.blit(style.text(
@@ -116,6 +125,11 @@ class ViewportPanel:
             "mono_small", style.TEXT_DIM), (rect.right - 260, rect.bottom - 18))
 
     # ---------------- camera + mouse interaction ----------------
+    def _in_overlay(self, x, y):
+        if y < self.rect.y + 34 and x < self.rect.x + 560:
+            return True
+        return y > self.rect.bottom - 30
+
     def handle_mouse(self, st, ev):
         rect = self.rect
         if not rect.collidepoint(st.mouse):
@@ -134,34 +148,72 @@ class ViewportPanel:
             self.s.client.call("look", dx=ev.rel[0] * 0.004, dy=ev.rel[1] * 0.004)
         elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1 and not self.s.playing:
             x, y = ev.pos[0] - rect.x, ev.pos[1] - rect.y
+            if self.open_rid is not None or self._in_overlay(ev.pos[0], ev.pos[1]):
+                return
             rep = self.s.client.call("pickbuf", x=int(x), y=int(y))
             picked = rep.get("entity", 0)
-            if picked == GIZMO_X:
-                self.drag_axis = "x"
-            elif picked == GIZMO_Y:
-                self.drag_axis = "y"
-            elif picked == GIZMO_Z:
-                self.drag_axis = "z"
-            else:
-                if picked:
-                    self.s.select(picked)
+            if self.tool == "move":
+                if picked == GIZMO_X:
+                    self.drag_axis = "x"
+                elif picked == GIZMO_Y:
+                    self.drag_axis = "y"
+                elif picked == GIZMO_Z:
+                    self.drag_axis = "z"
                 else:
-                    self.drag_axis = None
+                    if picked:
+                        self.s.select(picked)
+                    else:
+                        self.drag_axis = None
+                        self.s.select(None)
+                        return
+            else:
+                if picked and picked < 0xF0000000:
+                    self.s.select(picked)
+                elif not picked:
                     self.s.select(None)
                     return
-            if self.drag_axis and self.s.selected:
+            if self.s.selected and (self.drag_axis or self.tool in ("rotate", "scale")):
                 self.drag_entity = self.s.selected
                 self.drag_start = st.mouse
                 self.s.begin_transform_undo(self.drag_entity)
                 e = self.s.entity(self.drag_entity)
                 self.drag_origin = list(e["transform"]["position"])
+                self.drag_origin_rot = list(e["transform"]["rotation"])
+                self.drag_origin_scale = list(e["transform"]["scale"])
         elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
-            if self.drag_axis and self.drag_entity:
+            if self.drag_entity:
                 self.s.commit_transform_undo()
             self.drag_axis = None
             self.drag_entity = None
-        elif ev.type == pygame.MOUSEMOTION and self.drag_axis and self.drag_entity:
-            self._drag_move(st.mouse)
+        elif ev.type == pygame.MOUSEMOTION and self.drag_entity:
+            if self.drag_axis:
+                self._drag_move(st.mouse)
+            elif self.tool == "rotate":
+                self._drag_rotate(st.mouse)
+            elif self.tool == "scale":
+                self._drag_scale(st.mouse)
+
+    def _drag_rotate(self, mouse):
+        e = self.s.entity(self.drag_entity)
+        if not e:
+            return
+        dx = mouse[0] - self.drag_start[0]
+        dy = mouse[1] - self.drag_start[1]
+        rot = list(self.drag_origin_rot)
+        rot[1] = self.drag_origin_rot[1] + dx * 0.5
+        rot[0] = self.drag_origin_rot[0] + dy * 0.5
+        if self.s.snap:
+            rot = [round(v / 15.0) * 15.0 for v in rot]
+        self.s.set_transform(self.drag_entity, rotation=rot)
+
+    def _drag_scale(self, mouse):
+        e = self.s.entity(self.drag_entity)
+        if not e:
+            return
+        dx = mouse[0] - self.drag_start[0]
+        k = max(0.05, 1.0 + dx * 0.01)
+        scale = [max(0.05, v * k) for v in self.drag_origin_scale]
+        self.s.set_transform(self.drag_entity, scale=scale)
 
     def _drag_move(self, mouse):
         e = self.s.entity(self.drag_entity)
