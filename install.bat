@@ -85,6 +85,7 @@ if errorlevel 1 goto :fail
 echo.
 echo === INSTALLATION TERMINEE ===
 echo - Editeur    : double-cliquez sur run_editor.bat
+echo - Demo       : double-cliquez sur run_demo.bat
 echo - Jeu .exe   : double-cliquez sur make_exe.bat
 echo.
 pause
