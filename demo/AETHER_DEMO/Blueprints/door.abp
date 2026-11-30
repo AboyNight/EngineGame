@@ -1,0 +1,96 @@
+{
+ "format": "aether-blueprint",
+ "variables": {},
+ "nodes": [
+  {
+   "id": 1,
+   "type": "EventBeginPlay",
+   "x": 60,
+   "y": 40
+  },
+  {
+   "id": 2,
+   "type": "Print",
+   "params": {
+    "text": "Maintenez E pour ouvrir la porte"
+   },
+   "x": 320,
+   "y": 40
+  },
+  {
+   "id": 3,
+   "type": "EventUpdate",
+   "x": 60,
+   "y": 180
+  },
+  {
+   "id": 4,
+   "type": "Branch",
+   "x": 320,
+   "y": 180
+  },
+  {
+   "id": 5,
+   "type": "KeyDown",
+   "params": {
+    "key": "e"
+   },
+   "x": 320,
+   "y": 300
+  },
+  {
+   "id": 6,
+   "type": "Move",
+   "params": {
+    "dx": "0",
+    "dy": "1",
+    "dz": "0",
+    "speed": "2.5"
+   },
+   "x": 580,
+   "y": 180
+  }
+ ],
+ "links": [
+  {
+   "from": [
+    1,
+    "exec"
+   ],
+   "to": [
+    2,
+    "exec"
+   ]
+  },
+  {
+   "from": [
+    3,
+    "exec"
+   ],
+   "to": [
+    4,
+    "exec"
+   ]
+  },
+  {
+   "from": [
+    5,
+    "value"
+   ],
+   "to": [
+    4,
+    "condition"
+   ]
+  },
+  {
+   "from": [
+    4,
+    "true"
+   ],
+   "to": [
+    6,
+    "exec"
+   ]
+  }
+ ]
+}

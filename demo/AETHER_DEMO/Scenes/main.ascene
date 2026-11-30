@@ -1,0 +1,612 @@
+{
+ "format": "aether-scene",
+ "version": 1,
+ "name": "AETHER DEMO",
+ "entities": [
+  {
+   "name": "Sun",
+   "folder": "Environment",
+   "transform": {
+    "position": [
+     0,
+     100,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "components": [
+    {
+     "__component": "Sun",
+     "Time of Day": 16.5,
+     "Shadows": true
+    }
+   ]
+  },
+  {
+   "name": "Sky",
+   "folder": "Environment",
+   "transform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "components": [
+    {
+     "__component": "Sky"
+    }
+   ]
+  },
+  {
+   "name": "Clouds",
+   "folder": "Environment",
+   "transform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "components": [
+    {
+     "__component": "Clouds",
+     "Coverage": 0.55
+    }
+   ]
+  },
+  {
+   "name": "Fog",
+   "folder": "Environment",
+   "transform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "components": [
+    {
+     "__component": "Fog",
+     "Density": 0.004
+    }
+   ]
+  },
+  {
+   "name": "Wind",
+   "folder": "Environment",
+   "transform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "components": [
+    {
+     "__component": "Wind",
+     "Strength": 3.0
+    }
+   ]
+  },
+  {
+   "name": "Terrain",
+   "folder": "Landscape",
+   "transform": {
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "components": [
+    {
+     "__component": "Terrain",
+     "Size": 300.0,
+     "Resolution": 64,
+     "Max Height": 10.0,
+     "Seed": 7,
+     "Noise Scale": 1.6
+    }
+   ]
+  },
+  {
+   "name": "Lake",
+   "folder": "Environment",
+   "transform": {
+    "position": [
+     60.0,
+     4.70436075410636,
+     -80.0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "components": [
+    {
+     "__component": "Water",
+     "Size": 110.0,
+     "Wave Height": 0.4
+    }
+   ]
+  },
+  {
+   "name": "House1 Walls",
+   "folder": "Buildings",
+   "transform": {
+    "position": [
+     -14,
+     8.061697450852275,
+     -8
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     6,
+     3,
+     5
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:cube"
+    },
+    {
+     "__component": "RigidBody",
+     "Body Type": 0,
+     "Mass": 500.0
+    }
+   ]
+  },
+  {
+   "name": "House1 Roof",
+   "folder": "Buildings",
+   "transform": {
+    "position": [
+     -14,
+     10.161697450852275,
+     -8
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     4.8,
+     2.2,
+     4.0
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:cone"
+    }
+   ]
+  },
+  {
+   "name": "House2 Walls",
+   "folder": "Buildings",
+   "transform": {
+    "position": [
+     -2,
+     8.103331137418735,
+     -14
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     6,
+     3,
+     5
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:cube"
+    },
+    {
+     "__component": "RigidBody",
+     "Body Type": 0,
+     "Mass": 500.0
+    }
+   ]
+  },
+  {
+   "name": "House2 Roof",
+   "folder": "Buildings",
+   "transform": {
+    "position": [
+     -2,
+     10.203331137418735,
+     -14
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     4.8,
+     2.2,
+     4.0
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:cone"
+    }
+   ]
+  },
+  {
+   "name": "House3 Walls",
+   "folder": "Buildings",
+   "transform": {
+    "position": [
+     12,
+     8.330065203685702,
+     -6
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     6,
+     3,
+     5
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:cube"
+    },
+    {
+     "__component": "RigidBody",
+     "Body Type": 0,
+     "Mass": 500.0
+    }
+   ]
+  },
+  {
+   "name": "House3 Roof",
+   "folder": "Buildings",
+   "transform": {
+    "position": [
+     12,
+     10.430065203685702,
+     -6
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     4.8,
+     2.2,
+     4.0
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:cone"
+    }
+   ]
+  },
+  {
+   "name": "Door",
+   "folder": "Buildings",
+   "transform": {
+    "position": [
+     -14,
+     8.061697450852275,
+     -5.3
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     2.4,
+     3.0,
+     0.4
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:cube"
+    },
+    {
+     "__component": "RigidBody",
+     "Body Type": 0
+    },
+    {
+     "__component": "Blueprint",
+     "Blueprint": "Blueprints/door.abp"
+    }
+   ]
+  },
+  {
+   "name": "Windmill Tower",
+   "folder": "Buildings",
+   "transform": {
+    "position": [
+     20,
+     10.717245775278446,
+     10
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.2,
+     7,
+     1.2
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:cylinder"
+    },
+    {
+     "__component": "RigidBody",
+     "Body Type": 0
+    }
+   ]
+  },
+  {
+   "name": "Windmill Arms",
+   "folder": "Buildings",
+   "transform": {
+    "position": [
+     20,
+     14.017245775278447,
+     10
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     5,
+     0.35,
+     0.35
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:cube"
+    },
+    {
+     "__component": "Blueprint",
+     "Blueprint": "Blueprints/windmill.abp"
+    }
+   ]
+  },
+  {
+   "name": "Crystal",
+   "folder": "Props",
+   "transform": {
+    "position": [
+     0,
+     7.839267496097752,
+     6
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     0.8,
+     0.8,
+     0.8
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:sphere"
+    },
+    {
+     "__component": "Light",
+     "Type": 1,
+     "Color": [
+      0.2,
+      0.8,
+      1.0
+     ],
+     "Intensity": 20.0,
+     "Range": 18.0
+    },
+    {
+     "__component": "RigidBody",
+     "Body Type": 0,
+     "Shape": 1,
+     "Is Trigger": true
+    },
+    {
+     "__component": "Script",
+     "Script": "Scripts/crystal.py"
+    }
+   ]
+  },
+  {
+   "name": "Crate",
+   "folder": "Props",
+   "transform": {
+    "position": [
+     4,
+     8.83856342958379,
+     14
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     0.8,
+     0.8,
+     0.8
+    ]
+   },
+   "components": [
+    {
+     "__component": "MeshRenderer",
+     "Mesh": "builtin:cube"
+    },
+    {
+     "__component": "RigidBody",
+     "Body Type": 1,
+     "Mass": 2.0,
+     "Restitution": 0.4
+    }
+   ]
+  },
+  {
+   "name": "Player",
+   "folder": "Characters",
+   "transform": {
+    "position": [
+     0,
+     7.793507877626633,
+     16
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "components": [
+    {
+     "__component": "CharacterController"
+    },
+    {
+     "__component": "Script",
+     "Script": "Scripts/player.py"
+    }
+   ]
+  },
+  {
+   "name": "MainCamera",
+   "folder": "Cameras",
+   "transform": {
+    "position": [
+     10,
+     16.797682808511826,
+     30
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ]
+   },
+   "components": [
+    {
+     "__component": "Camera"
+    }
+   ]
+  }
+ ]
+}
