@@ -70,8 +70,10 @@ python -m pip install --upgrade pygame
 
 rem --- Compilation du moteur ---
 echo [6/6] Configuration et compilation du moteur...
-if not exist build (
-    cmake -B build -DCMAKE_BUILD_TYPE=Release
+if not exist "build\ALL_BUILD.vcxproj" (
+    if exist build rd /s /q build
+    echo Configuration CMake ^(generation des projets Visual Studio^)...
+    cmake -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release
     if errorlevel 1 goto :fail
 )
 cmake --build build --config Release
