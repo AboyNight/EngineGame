@@ -1,0 +1,50 @@
+@echo off
+rem ============================================================
+rem  AETHER ENGINE - Creer le jeu executable (.exe)
+rem  Compile le moteur puis exporte AETHER_DEMO en jeu autonome
+rem  dans export\AETHER_DEMO_GAME
+rem ============================================================
+cd /d "%~dp0"
+
+if not exist "build\aether_viewport.exe" (
+    if not exist "build" (
+        echo Premiere execution : configuration du projet...
+        cmake -B build -DCMAKE_BUILD_TYPE=Release || goto :fail
+    )
+)
+echo Compilation du moteur (Release)...
+cmake --build build --config Release || goto :fail
+
+if not exist "build\aether_cli.exe" goto :fail
+if not exist "build\aether_viewport.exe" goto :fail
+
+echo.
+echo Validation du projet de demonstration...
+build\aether_cli.exe validate demo\AETHER_DEMO
+
+echo.
+echo Export du jeu autonome...
+build\aether_cli.exe package demo\AETHER_DEMO export\AETHER_DEMO_GAME
+if errorlevel 1 goto :fail
+
+echo.
+echo === JEU EXPORTE ===
+echo Le jeu est dans : export\AETHER_DEMO_GAME
+echo   - Lanceur            : run_game.bat
+echo   - Moteur du jeu      : bin\aether_viewport.exe
+echo Le dossier exporte est autonome : copiez-le ou vous voulez
+echo (aucun editeur requis, pygame et Python doivent rester installes).
+echo.
+choice /c ON /m "Lancer le jeu maintenant ? [O=oui / N=non]"
+if errorlevel 2 goto :end
+cd /d "%~dp0export\AETHER_DEMO_GAME"
+call run_game.bat
+:end
+exit /b 0
+
+:fail
+echo.
+echo [ERREUR] Export impossible. Lancez install.bat pour installer les
+echo prerequis, puis reessayez.
+pause
+exit /b 1

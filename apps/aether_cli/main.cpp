@@ -5,6 +5,9 @@
 #include <iostream>
 #include <sstream>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #include "engine/core/Log.h"
 #include "engine/gameplay/GameRuntime.h"
@@ -177,11 +180,21 @@ static int cmdPackage(const std::string& projectDir, const std::string& outDir) 
     }
     // Copy the runtime binary and write the standalone windowed player shell.
     std::error_code ec;
+#ifdef _WIN32
+    char exePath[MAX_PATH];
+    GetModuleFileNameA(nullptr, exePath, MAX_PATH);
+    fs::path cliExe(exePath);
+#else
     fs::path cliExe = fs::read_symlink("/proc/self/exe", ec);
-    fs::path vp = ec ? fs::path("aether_viewport") : cliExe.parent_path() / "aether_viewport";
+#endif
+    std::string vpName = "aether_viewport";
+#ifdef _WIN32
+    vpName += ".exe";
+#endif
+    fs::path vp = ec ? fs::path(vpName) : cliExe.parent_path() / vpName;
     if (fs::exists(vp)) {
         fs::create_directories(fs::path(outDir) / "bin");
-        fs::copy(vp, fs::path(outDir) / "bin" / "aether_viewport",
+        fs::copy(vp, fs::path(outDir) / "bin" / vpName,
                  fs::copy_options::overwrite_existing);
     } else {
         std::cout << "warning: aether_viewport not found next to aether_cli; "
@@ -205,7 +218,8 @@ project = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else here)
 scene = sys.argv[2] if len(sys.argv) > 2 else "Scenes/main.ascene"
 W, H = 1280, 720
 
-vp = subprocess.Popen([os.path.join(here, "bin", "aether_viewport"), project],
+vpexe = "aether_viewport.exe" if os.name == "nt" else "aether_viewport"
+vp = subprocess.Popen([os.path.join(here, "bin", vpexe), project],
                       stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                       stderr=subprocess.DEVNULL, bufsize=0)
 
@@ -267,7 +281,9 @@ except (BrokenPipeError, OSError):
 pygame.quit()
 )PY";
     }
+#ifndef _WIN32
     chmod(playerPy.c_str(), 0755);
+#endif
     std::string runSh = outDir + "/run_game.sh";
     {
         std::ofstream f(runSh);
@@ -276,7 +292,9 @@ pygame.quit()
           << "cd \"$(dirname \"$0\")\" && python3 aether_player.pyw \""
           << fs::absolute(projectDir).string() << "\" \"" << sceneHint << "\"\n";
     }
+#ifndef _WIN32
     chmod(runSh.c_str(), 0755);
+#endif
     {
         std::ofstream f(outDir + "/run_game.bat");
         f << "@echo off\n"

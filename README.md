@@ -39,8 +39,20 @@ nuages/brouillard/eau, sauvegardes disque, packaging de jeu autonome.
 
 ## Démarrage rapide
 
+### Windows (3 scripts à la racine)
+
+| Script | Rôle |
+|---|---|
+| `install.bat` | installe tout ce qu'il faut (Git, CMake, VS Build Tools C++, Python + pygame) puis compile le moteur |
+| `run_editor.bat` | lance l'éditeur 3D (compile d'abord si nécessaire) |
+| `make_exe.bat` | exporte AETHER_DEMO en jeu autonome dans `export\AETHER_DEMO_GAME` (lanceur `run_game.bat` + moteur `bin\aether_viewport.exe`) et propose de le lancer |
+
+Double-cliquez `install.bat` une fois, puis `run_editor.bat` pour créer.
+
+### Linux / macOS
+
 ```bash
-# Dépendances : cmake >= 3.16, C++17, Python 3 dev, SDL2, pygame (éditeur)
+# Dépendances : cmake >= 3.16, C++17, Python 3 dev, pygame (éditeur)
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 
