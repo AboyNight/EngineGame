@@ -33,7 +33,8 @@ if errorlevel 1 (
 )
 
 echo Demarrage de l'editeur AETHER...
-python tools\editor\aether_editor\__main__.py
+cd /d "%~dp0tools\editor"
+python -m aether_editor
 if errorlevel 1 (
     echo.
     echo [ERREUR] L'editeur s'est arretee avec une erreur ^(voir ci-dessus^).
