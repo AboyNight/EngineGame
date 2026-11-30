@@ -31,13 +31,12 @@ if errorlevel 1 (
     echo [1/6] Git deja installe.
 )
 
-rem --- CMake ---
-where cmake >nul 2>&1
-if errorlevel 1 (
+rem --- CMake (version officielle de preference, pas une version MinGW) ---
+if exist "%ProgramFiles%\CMake\bin\cmake.exe" (
+    echo [2/6] CMake deja installe.
+) else (
     echo [2/6] Installation de CMake...
     winget install --id Kitware.CMake -e --accept-source-agreements --accept-package-agreements
-) else (
-    echo [2/6] CMake deja installe.
 )
 
 rem --- Python 3 ---
@@ -69,16 +68,18 @@ echo [5/6] Installation de pygame...
 python -m pip install --upgrade pygame
 
 rem --- Compilation du moteur ---
+set "CMAKE=cmake"
+if exist "%ProgramFiles%\CMake\bin\cmake.exe" set "CMAKE=%ProgramFiles%\CMake\bin\cmake.exe"
 echo [6/6] Configuration et compilation du moteur...
 if not exist "build\ALL_BUILD.vcxproj" (
     if exist build rd /s /q build
     echo Configuration CMake ^(generation des projets Visual Studio^)...
     for /f "delims=" %%i in ('python -c "import sys;print(sys.executable)"') do set "PYEXE=%%i"
 for /f "delims=" %%i in ('python -c "import sys,os;print(os.path.dirname(sys.executable))"') do set "PYROOT=%%i"
-    cmake -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="%PYEXE%" -DPython3_ROOT_DIR="%PYROOT%"
+    "%CMAKE%" -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="%PYEXE%" -DPython3_ROOT_DIR="%PYROOT%"
     if errorlevel 1 goto :fail
 )
-cmake --build build --config Release
+"%CMAKE%" --build build --config Release
 if errorlevel 1 goto :fail
 
 echo.
